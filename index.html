@@ -524,6 +524,28 @@ textarea.txt-out{width:100%;min-height:220px;background:rgba(0,0,0,.3);border:1p
 .ws-side{display:none!important}
 .ws-shell{grid-template-columns:1fr!important}
 @media(max-width:640px){.wrap,.nav-in{padding:0 32px}.nav-bar{gap:10px;padding:10px 12px}.logo{gap:8px}.nav-right{gap:6px}.theme-label{display:none}}
+.tc-tag{display:none}
+@media(max-width:860px){
+  .tc-chips{display:flex;gap:8px;align-items:center}
+  .tc-tag{display:inline-flex;align-items:center;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:8px;border:1px solid var(--line);color:var(--mut);background:rgba(127,127,127,.07)}
+  .tcard{padding:20px 18px 16px}
+  .tcard .tc-cat{display:none}
+  .tcard h3{font-size:19px;margin-bottom:8px}
+  .tcard p{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14.5px;min-height:0}
+  .tc-foot{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.03em}
+  .tc-launch{background:none!important;border:none;padding:0;color:#e50914;font-style:italic;font-size:14.5px}
+  .tcard:hover .tc-launch{background:none!important;color:#ff3d47}
+  [data-theme="light"] .tc-launch{color:#e50914}
+  [data-theme="light"] .tcard:hover .tc-launch{color:#ff3d47}
+  .tc-short{display:inline-flex;align-items:center}
+  .tc-short kbd{border:none;background:none;padding:0;font-family:inherit;font-size:11.5px}
+  .tc-short kbd::before{content:"\2318 "}
+  .tc-icon{box-shadow:none;width:52px;height:52px}
+  .tc-icon svg{width:26px;height:26px}
+  [data-theme="light"] .tc-icon{background:color-mix(in srgb,var(--tc1) 16%,#ffffff)!important;color:var(--tc2)}
+  [data-theme="light"] .tc-short,[data-theme="light"] .tc-tag{background:#ffffff;border-color:rgba(23,23,60,.15)}
+  html:not([data-theme="light"]) .tc-icon{background:color-mix(in srgb,var(--tc1) 26%,rgba(255,255,255,.05))!important;color:#fff}
+}
 </style>
 </head>
 <body>
@@ -771,13 +793,13 @@ function renderGrid(){
   const list=TOOLS.filter(t=>(homeCat==="all"||t.cat===homeCat)&&(!q||(t.n+" "+t.d+" "+t.cat+" "+t.kw).toLowerCase().includes(q)));
   $("#resultsNote").textContent=list.length?`Showing ${list.length} of ${TOOLS.length} tools`:"";
   if(!list.length){grid.innerHTML=`<div class="empty-state"><div style="font-size:40px;margin-bottom:10px">&#128270;</div><b style="color:#fff;font-size:17px">No tool found for &ldquo;${esc(homeQ)}&rdquo;</b><p style="margin-top:6px">Try: merge, sign, gst, collage, compress&hellip;</p></div>`;return}
-  grid.innerHTML=list.map(t=>`
+  grid.innerHTML=list.map(t=>{const cc=(t.g.match(/#[0-9a-f]{6}/gi)||[]);return `
   <article class="tcard" data-id="${t.id}" tabindex="0" role="button" aria-label="Open ${esc(t.n)}">
-    <div class="tc-top"><div class="tc-icon" style="background:${t.g}">${svgI(ICONS[t.icon])}</div><span class="tc-short"><kbd>${t.sc}</kbd></span></div>
+    <div class="tc-top"><div class="tc-icon" style="background:${t.g};--tc1:${cc[0]||'#888888'};--tc2:${cc[1]||cc[0]||'#888888'}">${svgI(ICONS[t.icon])}</div><span class="tc-chips"><span class="tc-short"><kbd>${t.sc}</kbd></span><span class="tc-tag">${esc(t.tag)}</span></span></div>
     <div class="tc-cat">${t.cat} &middot; ${t.tag}</div>
     <h3>${t.n}</h3><p>${t.d}</p>
     <div class="tc-foot"><span class="live-dot"></span> Instant &middot; Local <span class="tc-launch">Launch &#8594;</span></div>
-  </article>`).join("");
+  </article>`;}).join("");
   $$(".tcard",grid).forEach(card=>{
     card.addEventListener("click",()=>openTool(card.dataset.id));
     card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openTool(card.dataset.id)}});
@@ -3423,5 +3445,5 @@ emi(){$("#emiPSlider").addEventListener("input",e=>{$("#emiP").value=e.target.va
   applyTheme(document.documentElement.dataset.theme||'dark');
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dc2c841c718839',t:'MTc5NzkxMTU0Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dc2c841c718839',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dc3291bda15998',t:'MTc5NzkxMTc5NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dc3291bda15998',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
