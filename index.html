@@ -105,7 +105,7 @@ h1{font-size:clamp(38px,6.2vw,72px);line-height:1.06;font-weight:900;letter-spac
 .mq-link:hover,.mq-link:focus-visible{color:var(--vio2)}
 @keyframes scrollx{to{transform:translateX(-50%)}}
 /* sections */
-section.block{padding:64px 0 10px}
+section.block{padding-top:64px;padding-bottom:10px}
 .sec-head{text-align:center;max-width:660px;margin:0 auto 34px}
 .sec-head .eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
 .sec-head h2{font-size:clamp(28px,4vw,42px);font-weight:900;letter-spacing:-.03em;margin:12px 0 10px}
@@ -515,11 +515,15 @@ textarea.txt-out{width:100%;min-height:220px;background:rgba(0,0,0,.3);border:1p
 .pf-toolbar .seg{margin:0}
 .pf-zlab{min-width:46px;text-align:center;font-size:13px;font-weight:700}
 .pf-scroll{overflow:auto;max-height:74vh}
-.pf-grid{display:flex;flex-wrap:wrap;gap:12px;padding:6px 2px}
+.pf-grid{display:flex;flex-wrap:wrap;gap:10px;padding:6px 2px}
 .pf-cell{display:flex;flex-direction:column;align-items:center;gap:4px}
-.pf-thumb{width:150px;height:auto;max-width:none;cursor:pointer;border:1px solid rgba(128,128,128,.35);border-radius:6px;background:#fff}
+.pf-thumb{width:98px;height:auto;max-width:none;cursor:pointer;border:1px solid rgba(128,128,128,.35);border-radius:6px;background:#fff}
 .pf-thumb:hover{outline:2px solid #e50914;outline-offset:1px}
 .pf-cell-lab{font-size:12px;opacity:.75}
+/* workspace: no side nav, full-width panel */
+.ws-side{display:none!important}
+.ws-shell{grid-template-columns:1fr!important}
+@media(max-width:640px){.wrap,.nav-in{padding:0 32px}.nav-bar{gap:10px;padding:10px 12px}.logo{gap:8px}.nav-right{gap:6px}.theme-label{display:none}}
 </style>
 </head>
 <body>
@@ -3419,5 +3423,5 @@ emi(){$("#emiPSlider").addEventListener("input",e=>{$("#emiP").value=e.target.va
   applyTheme(document.documentElement.dataset.theme||'dark');
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dc1915e988c1f7',t:'MTc5NzkxMDc1MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dc1915e988c1f7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dc2c841c718839',t:'MTc5NzkxMTU0Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dc2c841c718839',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
