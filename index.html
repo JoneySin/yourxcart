@@ -1289,6 +1289,7 @@ async compress(){
     let best=null;
     for(const m of ladder){
       setProgress(16,`Lossless engine — ${m} pass (${fi+1}/${curFiles.length})`);
+      await sleep(30);
       let cand=null;
       try{cand=await cmpQpdfCompress(inBytes,CMP_Q_ARGS[m]);}
       catch(e){try{cand=await cmpFallback(f,m);}catch(e2){cand=null;}}
@@ -1868,16 +1869,68 @@ function cmpFileName(file,fi){
   if(!pat)return outName(file,'-compressed');
   return cmpApplyPattern(pat,file,fi);
 }
+const _cmpEstCache=new Map(),_cmpEstDone=new Map();
+function _cmpEstKey(f){return f.name+'|'+f.size+'|'+(f.lastModified||0);}
+async function cmpAnalyzeFile(file){
+  const key=_cmpEstKey(file);
+  if(_cmpEstCache.has(key))return _cmpEstCache.get(key);
+  const pr=(async()=>{
+    const PL=window.PDFLib;
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    const doc=await PL.PDFDocument.load(bytes.slice(),{ignoreEncryption:true});
+    const ctx=doc.context;
+    const items=[];for(const pair of ctx.enumerateIndirectObjects())items.push([pair[0],pair[1]]);
+    if(!items.length)throw new Error('no objects');
+    let flateU=0,dctU=0,otherU=0,streamAll=0,streamUnique=0,dn=0;
+    const seen=new Map();
+    for(const it of items){
+      if((++dn)%25===0)await sleep(0);
+      const obj=it[1];if(!(obj instanceof PL.PDFStream))continue;
+      let raw=null;try{raw=obj.getContents();}catch(e){continue;}
+      if(!raw||!raw.length)continue;
+      streamAll+=raw.length;
+      let filt='none',parms='',dsig='';
+      try{const fo=obj.dict.lookup(PL.PDFName.of('Filter'));if(fo)filt=String(fo);}catch(e){}
+      try{const po=obj.dict.lookup(PL.PDFName.of('DecodeParms'));if(po)parms=cmpObjSig(PL,po,0);}catch(e){}
+      try{dsig=cmpObjSig(PL,obj.dict,0);}catch(e){}
+      const sig=filt+'|'+parms+'|'+dsig+'|'+raw.length+'|'+cmpStreamHash(raw);
+      if(seen.has(sig))continue;
+      seen.set(sig,raw.length);streamUnique+=raw.length;
+      if(filt.indexOf('DCTDecode')>=0||filt.indexOf('JPXDecode')>=0||filt.indexOf('JBIG2')>=0)dctU+=raw.length;
+      else if(filt.indexOf('FlateDecode')>=0)flateU+=raw.length;
+      else otherU+=raw.length;
+    }
+    const size=file.size;
+    const dedupSaving=Math.max(0,streamAll-streamUnique);
+    const flateSave=flateU*0.12,otherSave=otherU*0.35,dctSave=dctU*0.003;
+    const lightSaving=otherSave+size*0.001;
+    const balancedSaving=dedupSaving+flateSave+otherSave+dctSave+size*0.003;
+    const extremeSaving=balancedSaving+size*0.002;
+    const clamp=v=>Math.max(size*0.04,Math.min(size,v));
+    const est={light:clamp(size-lightSaving),balanced:clamp(size-balancedSaving),extreme:clamp(size-extremeSaving)};
+    _cmpEstDone.set(key,est);
+    return est;
+  })();
+  _cmpEstCache.set(key,pr);
+  pr.catch(()=>{_cmpEstCache.delete(key);});
+  return pr;
+}
 function cmpUpdateEstimate(){
   const sizeEl=$('#cmpEstSize');if(!sizeEl)return;
   const total=curFiles.reduce((a,f)=>a+f.size,0);
   const mode=S.cmpMode||'balanced';
   let est=total;
   if(total>0){
-    if(mode==='light')est=total*0.88;
-    else if(mode==='balanced')est=total*0.65;
-    else if(mode==='extreme')est=total*0.5;
-    else est=Math.min(total,cmpCustomBytes());
+    let _sum=0,_all=true;
+    for(const f of curFiles){const e=_cmpEstDone.get(_cmpEstKey(f));if(!e){_all=false;break;}_sum+=(mode==='light'?e.light:mode==='extreme'?e.extreme:e.balanced);}
+    if(_all){est=_sum;}
+    else{
+      for(const f of curFiles)if(!_cmpEstCache.has(_cmpEstKey(f)))cmpAnalyzeFile(f).then(()=>cmpUpdateEstimate()).catch(()=>{});
+      if(mode==='light')est=total*0.88;
+      else if(mode==='balanced')est=total*0.65;
+      else if(mode==='extreme')est=total*0.5;
+      else est=Math.min(total,cmpCustomBytes());
+    }
   }
   const pct=total?Math.round((1-est/total)*100):0;
   sizeEl.innerHTML='~'+cmpFmt(est)+' <span class="cmp-est-orig">'+cmpFmt(total)+'</span>';
@@ -1904,7 +1957,39 @@ async function cmpQpdfEngine(){
   })();
   return _cmpQP;
 }
+let _cmpW=null,_cmpWId=0,_cmpWReady=null;const _cmpWPend=new Map();
+function cmpWorker(){
+  if(_cmpW)return _cmpW;
+  const src="import{createQpdf}from'https://cdn.jsdelivr.net/npm/@mssio/qpdf-wasm@0.1.0/dist/index.js';let q=null;createQpdf({inline:true}).then(function(qq){q=qq;postMessage({ready:true});}).catch(function(e){postMessage({ready:false,err:String(e&&e.message||e)});});onmessage=async function(e){var d=e.data;try{if(!q)throw new Error('qpdf worker not ready');var res=await q.run([...d.args,'in.pdf','out.pdf'],{files:{'in.pdf':new Uint8Array(d.bytes)}});if(!res||res.exitCode!==0)throw new Error('qpdf exit '+(res?res.exitCode:'?'));var out=res.files&&res.files['out.pdf'];if(!out||!out.length)throw new Error('qpdf produced no output');var cp=new Uint8Array(out);postMessage({id:d.id,ok:true,out:cp.buffer},[cp.buffer]);}catch(err){postMessage({id:d.id,ok:false,err:String(err&&err.message||err)});}};";
+  const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})),{type:'module'});
+  _cmpWReady=new Promise((res,rej)=>{
+    const to=setTimeout(()=>rej(new Error('qpdf worker init timeout')),25000);
+    w.onmessage=e=>{
+      const d=e.data||{};
+      if(d.ready===true){clearTimeout(to);res(true);return;}
+      if(d.ready===false){clearTimeout(to);rej(new Error(d.err||'qpdf worker init failed'));return;}
+      const p=_cmpWPend.get(d.id);if(!p)return;_cmpWPend.delete(d.id);
+      if(d.ok)p.res(new Uint8Array(d.out));else p.rej(new Error(d.err||'qpdf worker failed'));
+    };
+    w.onerror=()=>{clearTimeout(to);rej(new Error('qpdf worker error'));_cmpWPend.forEach(p=>p.rej(new Error('qpdf worker error')));_cmpWPend.clear();};
+  });
+  _cmpW=w;return w;
+}
+async function cmpQpdfCompressW(bytes,args){
+  const w=cmpWorker();
+  await _cmpWReady;
+  const id=++_cmpWId;
+  return new Promise((res,rej)=>{
+    _cmpWPend.set(id,{res,rej});
+    const buf=bytes.slice().buffer;
+    try{w.postMessage({id,bytes:buf,args},[buf]);}catch(e){_cmpWPend.delete(id);rej(e);}
+  });
+}
 async function cmpQpdfCompress(bytes,args){
+  if(!window.__YOURX_NO_QPDF__&&!window.__YOURX_W_FAIL__){
+    try{return await cmpQpdfCompressW(bytes,args);}
+    catch(e){window.__YOURX_W_FAIL__=1;try{if(_cmpW)_cmpW.terminate();}catch(_){}_cmpW=null;}
+  }
   const q=await cmpQpdfEngine();
   const res=await q.run([...args,'in.pdf','out.pdf'],{files:{'in.pdf':new Uint8Array(bytes)}});
   if(!res||res.exitCode!==0)throw new Error('qpdf exit '+(res?res.exitCode:'?'));
@@ -1945,7 +2030,9 @@ async function cmpDedup(bytesIn){
   for(const pair of ctx.enumerateIndirectObjects())items.push([pair[0],pair[1]]);
   const seen=new Map(),remap=new Map();
   const keyOf=r=>r.objectNumber+' '+r.generationNumber;
+  let _dn=0;
   for(const it of items){
+    if((++_dn)%20===0)await sleep(0);
     const ref=it[0],obj=it[1];
     if(!(obj instanceof PL.PDFStream))continue;
     try{
@@ -1973,7 +2060,8 @@ async function cmpDedup(bytesIn){
     }
     return o;
   };
-  for(const it of items)remapRefs(it[1],0);
+  let _rn=0;
+  for(const it of items){if((++_rn)%50===0)await sleep(0);remapRefs(it[1],0);}
   const out=await PL.PDFDocument.create();
   const pages=await out.copyPages(doc,doc.getPageIndices());
   pages.forEach(p=>out.addPage(p));
@@ -3331,5 +3419,5 @@ emi(){$("#emiPSlider").addEventListener("input",e=>{$("#emiP").value=e.target.va
   applyTheme(document.documentElement.dataset.theme||'dark');
 })();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dc1915e988c1f7',t:'MTc5NzkxMDc1MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dc1915e988c1f7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
