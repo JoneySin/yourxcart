@@ -603,7 +603,7 @@ footer{
 .dropzone span{font-size:13px;color:var(--mut)}
 .browse-link{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .dz-accept{
-  display:inline-block;margin-top:10px;
+  display:table;margin:12px auto 0;
   font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
   color:var(--mut2);background:var(--surface);border:1px solid var(--line);
   border-radius:6px;padding:3px 9px;
@@ -1162,20 +1162,16 @@ textarea.txt-out{
   .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .feat-grid,.steps,.dm-cols,.frow,.frow-3{grid-template-columns:1fr}
   .ws-shell{grid-template-columns:1fr}
-  .ws-side{
-    position:static;max-height:none;
-    display:flex;align-items:center;gap:6px;
-    overflow-x:auto;overflow-y:hidden;padding:10px;
-  }
-  .ws-side .side-search,.ws-side h6{display:none}
-  .ws-item{width:auto;flex:none;white-space:nowrap;margin:0;padding:7px 11px}
-  .ws-item .wi{display:none}
+  .ws-side{display:none!important}
   #sideToggleBtn{display:none}
+  #wsSwitchBtn kbd{display:none}
   .action-note{margin-left:0;width:100%}
 }
 @media(max-width:600px){
   .wrap,.nav-in{padding:0 16px}
   .theme-label{display:none}
+  .ws-topbar{flex-wrap:nowrap;gap:8px}
+  .ws-crumb{display:none}
   .hero{padding:32px 0 22px}
   .hero-metrics{gap:8px 16px;font-size:12px}
   .tool-grid{gap:10px}
