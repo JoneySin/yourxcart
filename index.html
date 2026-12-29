@@ -571,6 +571,7 @@ section#tools{padding-top:28px}
 .tcard .tc-top{margin-bottom:10px}
 }
 </style>
+<link rel="stylesheet" href="studio.css">
 </head>
 <body>
 <div class="bg-fx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
@@ -578,7 +579,7 @@ section#tools{padding-top:28px}
 
 <div id="homeView">
 <nav><div class="nav-in"><div class="nav-bar">
-  <a class="logo" href="#" onclick="return false"><span class="logo-mark" style="background:none;box-shadow:none;padding:0"><svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-label="YourX logo"><defs><linearGradient id="lgY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e50914"/><stop offset="1" stop-color="#ff3d47"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lgY)"/><path d="M16 13 H27.5 L32 24 L36.5 13 H48 L37.5 33 V52 H26.5 V33 Z" fill="#fff"/></svg></span><span>YourX<small>Pro Suite</small></span></a>
+  <a class="logo" href="#homeView"><span class="logo-mark" style="background:none;box-shadow:none;padding:0"><svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-label="YourX logo"><defs><linearGradient id="lgY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e50914"/><stop offset="1" stop-color="#ff3d47"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lgY)"/><path d="M16 13 H27.5 L32 24 L36.5 13 H48 L37.5 33 V52 H26.5 V33 Z" fill="#fff"/></svg></span><span>YourX<small>Pro Suite</small></span></a>
   <div class="nav-links">
     <a href="#tools">Tools</a><a href="#features">Why Us</a><a href="#how">How it Works</a>
   </div>
@@ -590,35 +591,17 @@ section#tools{padding-top:28px}
 </div></div></nav>
 
 
-<header class="hero wrap">
-  <div class="hero-badge"><span class="dot-live"></span> 100% Private &middot; Zero Upload &middot; Runs in Your Browser</div>
-  <h1>All your PDF &amp; image workflows.<br><span class="grad-text">Reimagined in real-time.</span></h1>
-  <p class="sub">Merge, split, compress, watermark, rotate, sign and protect documents &mdash; plus a full image studio and smart calculators. Everything runs instantly on your device. No servers, no uploads, no waiting.</p>
-  <div class="hero-cta">
-    <button class="btn btn-grad" onclick="document.getElementById('tools').scrollIntoView({behavior:'smooth'})">Explore Tools &#8594;</button>
-    <button class="btn btn-ghost" onclick="openTool('merge')">Try Merge PDF</button>
-  </div>
-  <div class="hero-stats">
-    <div class="hstat"><b>10+</b><span>Files at Once</span></div>
-    <div class="hstat"><b>0</b><span>Files Uploaded</span></div>
-    <div class="hstat"><b>100%</b><span>Private &amp; Local</span></div>
-    <div class="hstat"><b>&infin;</b><span>Free Forever</span></div>
-  </div>
-
-  </header>
-
-
-
 <section class="block wrap" id="tools">
-  <div class="sec-head reveal">
-    <div class="eyebrow">The Complete Suite</div>
-    <h2>27 tools. <span class="grad-text">One tab.</span></h2>
-    <p>Every tool runs 100% locally on your CPU &mdash; drop files, tweak options, download. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to jump to any tool instantly.</p>
-  </div>
+<header class="desk">
+ <div><small>YOURX &nbsp; / &nbsp; FILE STUDIO</small>
+ <h1>What are you<br>working on?</h1>
+ <p>27 tools for PDFs, images and numbers. Files stay on your device.</p></div>
+ <div class="sheets" aria-hidden="true"><i>42%</i><i></i><i>PDF</i></div>
+</header>
   <div class="toolbar reveal">
     <div class="search-box">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="homeSearch" type="text" placeholder="Search tools&hellip; (merge, sign, gst, collage)">
+      <input id="homeSearch" aria-label="Search tools" type="search" placeholder="Search all 27 tools&hellip;">
     </div>
     <div class="pills" id="catPills">
       <button class="pill active" data-cat="all">All Tools</button>
@@ -686,7 +669,7 @@ section#tools{padding-top:28px}
           <div><h2 id="wsTitle">Tool</h2><p id="wsDesc"></p></div>
           <kbd id="wsShortcut"></kbd>
         </div>
-        <div class="dropzone" id="dropZone">
+        <div class="dropzone" id="dropZone" role="button" tabindex="0">
           <div class="dz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
           <b id="dzTitle">Drag &amp; drop your files here</b>
           <span id="dzSub">or <span class="browse-link">browse from device</span> &middot; files stay on your device</span>
@@ -828,8 +811,6 @@ function renderGrid(){
   $$(".tcard",grid).forEach(card=>{
     card.addEventListener("click",()=>openTool(card.dataset.id));
     card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openTool(card.dataset.id)}});
-    card.addEventListener("mousemove",e=>{const r=card.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;card.style.setProperty("--mx",x+"px");card.style.setProperty("--my",y+"px");const rx=((y/r.height)-.5)*-5,ry=((x/r.width)-.5)*6;card.style.transform=`perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`});
-    card.addEventListener("mouseleave",()=>card.style.transform="");
   });
 }
 $("#homeSearch").addEventListener("input",e=>{homeQ=e.target.value;renderGrid()});
@@ -1135,6 +1116,7 @@ function renderQueue(){
   const cl=$("#qClear");if(cl)cl.addEventListener("click",()=>{curFiles=[];renderQueue();if(typeof onQueueChanged==="function")onQueueChanged()});
 }
 function openTool(id){
+  if(_processing)return;
   const t=toolById(id);if(!t)return;stopTimers();
   if(location.hash!=="#t-"+id)history[location.hash.startsWith("#t-")?"replaceState":"pushState"]({tool:id},"","#t-"+id);
   curId=id;curFiles=[];S={};
@@ -1155,11 +1137,12 @@ function openTool(id){
 }
 function closeTool(){stopTimers();curId=null;curFiles=[];$("#workView").style.display="none";$("#homeView").classList.remove("hidden")}
 $("#backBtn").addEventListener("click",()=>{if(history.state&&history.state.tool)history.back();else{history.replaceState(null,"",location.pathname+location.search);closeTool()}});
-function syncRoute(){const h=location.hash;if(h.startsWith("#t-"))openTool(h.slice(3));else if(curId)closeTool()}
+function syncRoute(){if(_processing)return;const h=location.hash;if(h==="#t-"+curId)return;if(h.startsWith("#t-"))openTool(h.slice(3));else if(curId)closeTool()}
 window.addEventListener("popstate",syncRoute);
 window.addEventListener("load",syncRoute);
 const dz=$("#dropZone"),fi=$("#fileInput");
-dz.addEventListener("click",e=>{if(!curId||isCalc(curId))return;fi.click()});
+dz.onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();fi.click()}};
+dz.addEventListener("click",e=>{if(e.target===fi||!curId||isCalc(curId))return;fi.click()});
 dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("drag")});
 dz.addEventListener("dragleave",()=>dz.classList.remove("drag"));
 dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("drag");if(e.dataTransfer&&e.dataTransfer.files.length)addFiles([...e.dataTransfer.files])});
@@ -1167,6 +1150,7 @@ document.addEventListener("dragover",e=>e.preventDefault());
 document.addEventListener("drop",e=>e.preventDefault());
 fi.addEventListener("change",()=>{addFiles([...fi.files]);fi.value=""});
 function addFiles(list){
+  if(_processing)return;
   if(!curId)return;const cfg=TOOLCFG[curId];if(!cfg)return;
   let ok=list,bad=0;
   if(cfg.accept.includes("pdf")){ok=list.filter(f=>/\.pdf$/i.test(f.name)||f.type==="application/pdf");bad=list.length-ok.length}
@@ -1175,7 +1159,7 @@ function addFiles(list){
   if(!ok.length)return;
   if(!cfg.multi)curFiles=ok.slice(0,1);
   else{curFiles.push(...ok);if(curId==="collage"&&curFiles.length>12){toast("Collage supports up to 12 photos — extra files trimmed.","err");curFiles=curFiles.slice(0,12)}}
-  renderQueue();hideResult();
+  renderQueue();hideResult();hidePreview();
   if(typeof onFilesAdded==="function")onFilesAdded();
 }
 $("#actionBtn").addEventListener("click",()=>processCurrent());
@@ -1198,7 +1182,13 @@ function deliver(bytes,name,type,info,label){
 }
 async function zipDeliver(items,zipName,info){
   if(typeof JSZip==="undefined")throw new Error("ZIP engine unavailable");
-  const zip=new JSZip();items.forEach(it=>zip.file(it.name,it.bytes));
+  const zip=new JSZip();const used=new Set();
+  for(const it of items){
+    const original=it.name.replace(/[\\/]/g,"_");
+    let name=original,n=1;
+    while(used.has(name.toLowerCase()))name=original.replace(/(\.[^.]+)?$/,ext=>" ("+(++n)+")"+ext);
+    used.add(name.toLowerCase());zip.file(name,it.bytes);
+  }
   const blob=await zip.generateAsync({type:"blob"});
   deliver(blob,zipName,"application/zip",info);
 }
@@ -1220,14 +1210,14 @@ let _pdfjsP=null;
 function loadPdfJs(){
   if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
   if(!_pdfjsP)_pdfjsP=new Promise((res,rej)=>{
-    const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-    s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";res(window.pdfjsLib)};
-    s.onerror=()=>rej(new Error("Could not load the PDF reader engine. These rendering tools need an internet connection the first time — download this file and open it in a browser."));
+    const s=document.createElement("script");s.src="vendor/pdf.min.js";
+    s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.js";res(window.pdfjsLib)};
+    s.onerror=()=>{_pdfjsP=null;rej(new Error("PDF reader unavailable. Retry or check the vendor files."))};
     document.head.appendChild(s);
   });
   return _pdfjsP;
 }
-async function pdfJsDoc(file){const lib=await loadPdfJs();const data=await fileBytes(file);return lib.getDocument({data:data.slice()}).promise}
+async function pdfJsDoc(file){const lib=await loadPdfJs();const data=await fileBytes(file);return lib.getDocument({data:data.slice(),isEvalSupported:false}).promise}
 async function renderPageCanvas(page,scale,filter){
   const vp=page.getViewport({scale});const c=document.createElement("canvas");c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
   const ctx=c.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,c.width,c.height);
@@ -1256,7 +1246,11 @@ async function onFilesAdded(){
   else if(curId==="textremove"&&curFiles.length){await initTextRemove(curFiles[0])}else if(curId==="darkmode"&&curFiles.length){await initDarkPreview(curFiles[0])}else if(curId==="watermark"&&curFiles.length){await initWatermarkPreview(curFiles[0])}else if(curId==="pagenum"&&curFiles.length){await initPagenumPreview(curFiles[0])}else if(curId==="rotate"&&curFiles.length){await initRotatePreview(curFiles[0])}else if(curId==="sign"&&curFiles.length){await initSignPreview(curFiles[0])}else if(curId==="addlink"&&curFiles.length){await initAddlinkPreview(curFiles[0])}else if(curId==="pdfjpg"&&curFiles.length){await initPdfjpgPreview(curFiles[0])}else if(curId==="compress"&&curFiles.length){await initCompressPreview(curFiles[0])}
   else if(curId==="collage"&&curFiles.length){await initCollage()}
 }
-function onQueueChanged(){if(curId==="removepages"){S.thumbJob=(S.thumbJob||0)+1;hidePreview();S.remSet=new Set();S.remTyped=[];S.remTypedActive=false;S.remOrder=null;S.remHist=[];S.remHistIdx=-1;S.remView="source";S.remQuery="";const ab=$("#actionBtn");if(ab){ab.disabled=false;ab.textContent=(TOOLCFG.removepages||{}).act||"Remove Selected Pages"}}else if(curId==="textremove"){hidePreview();S.trChips=[];S.trJsDoc=null}else if(curId==="imgedit")drawImageEdit();else if(curId==="imgwm")drawWatermarkImage();else if(curId==="collage")drawCollage();else if(curId==="organize"){hidePreview();S.orgOrder=null}else if(curId==="darkmode"){S.dmJsDoc=null;S.dmPage=1;if(curFiles.length){initDarkPreview(curFiles[0])}else{const h=$('#dmPrevHost');if(h)h.innerHTML=DM_PREV_EMPTY}}else if(["watermark","pagenum","rotate","sign","addlink","pdfjpg"].includes(curId)){hidePreview();S.wmJsDoc=null;S.pnJsDoc=null;S.rotJsDoc=null;S.signJsDoc=null;S.lkJsDoc=null;S.pjJsDoc=null}else if(curId==="compress"){S.cmpJsDoc=null;S.cmpPage=1;if(curFiles.length){initCompressPreview(curFiles[0])}else{const h=$("#cmpPrevHost");if(h)h.innerHTML=CMP_PREV_EMPTY}}}
+function onQueueChanged(){
+  hideResult();hidePreview();
+  if(!curFiles.length){openTool(curId);return}
+  onFilesAdded();
+}
 async function initOrganize(file){
   if(!needLibs())return;
   try{
@@ -1306,14 +1300,14 @@ function renderOrganize(){
 /* ---------- process dispatcher ---------- */
 let _processing=false;
 async function processCurrent(){
-  if(!curId||isCalc(curId))return;
+  if(_processing||!curId||isCalc(curId))return;
   if(!needLibs())return;
   if(!curFiles.length){toast("Add at least one file first — drag &amp; drop it above.","err");shadowShake();return}
   const btn=$("#actionBtn");const old=btn.textContent;btn.disabled=true;btn.textContent="Working…";
   hideResult();hideProgress();
-  try{_processing=true;await PROCESS[curId]()}
+  try{_processing=true;$("#workView").inert=true;await PROCESS[curId]()}
   catch(e){console.error(e);toast(friendlyErr(e),"err")}
-  finally{_processing=false;btn.disabled=false;btn.textContent=old;setTimeout(hideProgress,900)}
+  finally{$("#workView").inert=false;_processing=false;btn.disabled=false;btn.textContent=old;hideProgress();syncRoute()}
 }
 function shadowShake(){const d=$("#dropZone");d.style.transform="translateX(-4px)";setTimeout(()=>d.style.transform="translateX(4px)",70);setTimeout(()=>d.style.transform="",150)}
 function friendlyErr(e){
@@ -1777,7 +1771,7 @@ function onPageFire(opt,n){if(opt.onPage)opt.onPage(n);}
 
 function pfNav(key,fn,d){const doc=S[key+'JsDoc'];if(!doc)return;const np=Math.min(doc.numPages,Math.max(1,(S[key+'Page']||1)+d));if(np!==S[key+'Page']){S[key+'Page']=np;fn();}}
 function pfFail(e){showPreview('<h4>Live preview</h4><p style="color:var(--mut)">Preview could not be loaded: '+esc(e.message)+'</p>');}
-async function initWatermarkPreview(file){try{const d=await pdfJsDoc(file);S.wmJsDoc=d;S.wmPage=1;S.wmJob=(S.wmJob||0)+1;await renderWatermarkPreview()}catch(e){pfFail(e)}}
+async function initWatermarkPreview(file){try{const state=S,d=await pdfJsDoc(file);if(state!==S||file!==curFiles[0]){d.destroy();return}S.wmJsDoc=d;S.wmPage=1;S.wmJob=(S.wmJob||0)+1;await renderWatermarkPreview()}catch(e){pfFail(e)}}
 async function renderWatermarkPreview(){
   if(!S.wmJsDoc||curId!=="watermark")return;const job=++S.wmJob;
   const text=((($('#wmText')||{}).value)||"CONFIDENTIAL").trim()||"CONFIDENTIAL";
@@ -1796,7 +1790,7 @@ async function renderWatermarkPreview(){
   ctx.globalAlpha=1;
   pfShow(c,'Live preview \u00b7 Watermark \u201c'+esc(text)+'\u201d',S.wmPage,S.wmJsDoc.numPages,d=>pfNav('wm',renderWatermarkPreview,d),null,{key:'wm',doc:S.wmJsDoc,refresh:renderWatermarkPreview,onPage:n=>{S.wmPage=n;renderWatermarkPreview();}});
 }
-async function initPagenumPreview(file){try{const d=await pdfJsDoc(file);S.pnJsDoc=d;S.pnPage=1;S.pnJob=(S.pnJob||0)+1;await renderPagenumPreview()}catch(e){pfFail(e)}}
+async function initPagenumPreview(file){try{const state=S,d=await pdfJsDoc(file);if(state!==S||file!==curFiles[0]){d.destroy();return}S.pnJsDoc=d;S.pnPage=1;S.pnJob=(S.pnJob||0)+1;await renderPagenumPreview()}catch(e){pfFail(e)}}
 async function renderPagenumPreview(){
   if(!S.pnJsDoc||curId!=="pagenum")return;const job=++S.pnJob;
   const fmt=(($('#pnFmt')||{}).value||'pageof'),pos=(($('#pnPos')||{}).value||'bc'),color=(($('#pnColor')||{}).value||'#64748b'),size=+(($('#pnSize')||{}).value||11),start=Math.max(0,+(($('#pnStart')||{}).value||1));
@@ -1813,7 +1807,7 @@ async function renderPagenumPreview(){
   ctx.fillText(txt,x*sc,(h-y)*sc);
   pfShow(c,'Live preview \u00b7 Page numbers',S.pnPage,total,d=>pfNav('pn',renderPagenumPreview,d),null,{key:'pn',doc:S.pnJsDoc,refresh:renderPagenumPreview,onPage:n=>{S.pnPage=n;renderPagenumPreview();}});
 }
-async function initRotatePreview(file){try{const d=await pdfJsDoc(file);S.rotJsDoc=d;S.rotPage=1;S.rotJob=(S.rotJob||0)+1;await renderRotatePreview()}catch(e){pfFail(e)}}
+async function initRotatePreview(file){try{const state=S,d=await pdfJsDoc(file);if(state!==S||file!==curFiles[0]){d.destroy();return}S.rotJsDoc=d;S.rotPage=1;S.rotJob=(S.rotJob||0)+1;await renderRotatePreview()}catch(e){pfFail(e)}}
 async function renderRotatePreview(){
   if(!S.rotJsDoc||curId!=="rotate")return;const job=++S.rotJob;
   const delta=S.rot||90;
@@ -1826,7 +1820,7 @@ async function renderRotatePreview(){
   if(job!==S.rotJob||curId!=="rotate")return;
   pfShow(c,'Live preview \u00b7 Rotated '+delta+'\u00b0 clockwise',S.rotPage,S.rotJsDoc.numPages,d=>pfNav('rot',renderRotatePreview,d),null,{key:'rot',doc:S.rotJsDoc,refresh:renderRotatePreview,rotExtra:(S.rot||90),onRotate:()=>{const o=[90,180,270];const nx=o[(o.indexOf(S.rot||90)+1)%3];S.rot=nx;document.querySelectorAll('#rotSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===nx));renderRotatePreview();},onPage:n=>{S.rotPage=n;renderRotatePreview();}});
 }
-async function initSignPreview(file){try{const d=await pdfJsDoc(file);S.signJsDoc=d;S.signPage=1;S.signJob=(S.signJob||0)+1;await renderSignPreview()}catch(e){pfFail(e)}}
+async function initSignPreview(file){try{const state=S,d=await pdfJsDoc(file);if(state!==S||file!==curFiles[0]){d.destroy();return}S.signJsDoc=d;S.signPage=1;S.signJob=(S.signJob||0)+1;await renderSignPreview()}catch(e){pfFail(e)}}
 async function renderSignPreview(){
   if(!S.signJsDoc||curId!=="sign")return;const job=++S.signJob;
   const page=await S.signJsDoc.getPage(S.signPage);const sc=1.35;
@@ -1845,7 +1839,7 @@ async function renderSignPreview(){
   else if(!S.sigDrawn){note='Draw your signature on the canvas above to see it placed on the page.';}
   pfShow(c,'Live preview \u00b7 Signature placement',S.signPage,S.signJsDoc.numPages,d=>pfNav('sign',renderSignPreview,d),note,{key:'sign',doc:S.signJsDoc,refresh:renderSignPreview,onPage:n=>{S.signPage=n;renderSignPreview();}});
 }
-async function initAddlinkPreview(file){try{const d=await pdfJsDoc(file);S.lkJsDoc=d;S.lkPage=1;S.lkJob=(S.lkJob||0)+1;await renderAddlinkPreview()}catch(e){pfFail(e)}}
+async function initAddlinkPreview(file){try{const state=S,d=await pdfJsDoc(file);if(state!==S||file!==curFiles[0]){d.destroy();return}S.lkJsDoc=d;S.lkPage=1;S.lkJob=(S.lkJob||0)+1;await renderAddlinkPreview()}catch(e){pfFail(e)}}
 async function renderAddlinkPreview(){
   if(!S.lkJsDoc||curId!=="addlink")return;const job=++S.lkJob;
   const label=((($('#lkText')||{}).value)||'Visit Website').trim()||'Visit Website';
@@ -1870,7 +1864,7 @@ async function renderAddlinkPreview(){
   }
   pfShow(c,'Live preview \u00b7 Link button',S.lkPage,S.lkJsDoc.numPages,d=>pfNav('lk',renderAddlinkPreview,d),note,{key:'lk',doc:S.lkJsDoc,refresh:renderAddlinkPreview,onPage:n=>{S.lkPage=n;renderAddlinkPreview();}});
 }
-async function initPdfjpgPreview(file){try{const d=await pdfJsDoc(file);S.pjJsDoc=d;S.pjPage=1;S.pjJob=(S.pjJob||0)+1;await renderPdfjpgPreview()}catch(e){pfFail(e)}}
+async function initPdfjpgPreview(file){try{const state=S,d=await pdfJsDoc(file);if(state!==S||file!==curFiles[0]){d.destroy();return}S.pjJsDoc=d;S.pjPage=1;S.pjJob=(S.pjJob||0)+1;await renderPdfjpgPreview()}catch(e){pfFail(e)}}
 async function renderPdfjpgPreview(){
   if(!S.pjJsDoc||curId!=="pdfjpg")return;const job=++S.pjJob;
   const scale=Math.min(parseFloat((($('#pjScale')||{}).value||'2.2'))||2.2,2);
@@ -2982,7 +2976,7 @@ PROCESS.textremove=async function(){
     let remaining=[];
     try{
       const lib=await loadPdfJs();
-      const idoc=await lib.getDocument({data:finalBytes.slice()}).promise;
+      const idoc=await lib.getDocument({data:finalBytes.slice(),isEvalSupported:false}).promise;
       remaining=await trFindInstances(idoc,targets,cs,ww,mode==="all");
     }catch(e){remaining=found}
     let covered=0;
@@ -3242,8 +3236,16 @@ function drawCover(cx,img,x,y,w,h){
   cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";cx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
 }
 async function initCollage(){
-  try{setProgress(20,"Loading photos…");S.coImgs=[];for(const f of curFiles){setProgress(20+Math.round(S.coImgs.length/Math.max(1,curFiles.length)*60),`Loading ${f.name}`);S.coImgs.push(await loadImgEl(f))}
-  hideProgress();showPreview(`<h4>Live preview</h4><canvas id="coCanvas"></canvas>`);drawCollage()}catch(e){toast(esc(e.message),"err")}
+  const job=Symbol(),state=S;S.collageJob=job;
+  try{
+    const photos=[];S.coImgs=[];
+    for(const f of [...curFiles]){
+      setProgress(20+Math.round(photos.length/curFiles.length*60),"Loading "+f.name);
+      photos.push(await loadImgEl(f));
+      if(state!==S||S.collageJob!==job||curId!=="collage")return;
+    }
+    S.coImgs=photos;
+  hideProgress();showPreview(`<h4>Live preview</h4><canvas id="coCanvas"></canvas>`);drawCollage()}catch(e){if(state===S&&S.collageJob===job){hideProgress();toast(esc(e.message),"err")}}
 }
 function bindCollage(){
   bindRange("coGap",v=>v+" px");bindRange("coBorder",v=>v+" px");
@@ -3320,20 +3322,23 @@ emi:()=>optPanel("&#128176; Loan EMI calculator",`
 };
 function calcAge(){
   const out=$("#ageOut");if(!out)return;
-  const dv=$("#ageDob").value,tv=$("#ageTime").value;if(!dv)return;
+  const dv=$("#ageDob").value,tv=$("#ageTime").value;if(!dv){out.replaceChildren();return}
   const dob=new Date(dv+(tv?("T"+tv):"T00:00:00"));const now=new Date();
   if(isNaN(dob)||dob>now){out.innerHTML=coBox("Error","Future date!",true);return}
-  let years=now.getFullYear()-dob.getFullYear();
-  const anniv=new Date(now.getFullYear(),dob.getMonth(),dob.getDate(),dob.getHours(),dob.getMinutes(),dob.getSeconds());
-  if(now<anniv)years--;
-  const a1=new Date(dob);a1.setFullYear(dob.getFullYear()+years);
-  let months=(now.getFullYear()-a1.getFullYear())*12+(now.getMonth()-a1.getMonth());
-  const a2=new Date(a1);a2.setMonth(a1.getMonth()+months);
-  if(now<a2){months--;a2.setMonth(a1.getMonth()+months)}
-  const days=Math.floor((now-a2)/86400000);
+  // Clamp month ends so Jan 31 to Feb 28 counts as one month.
+  const anniversary=m=>{
+    const d=new Date(dob);
+    d.setMonth(dob.getMonth()+m,1);
+    d.setDate(Math.min(dob.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));
+    return d;
+  };
+  let elapsed=(now.getFullYear()-dob.getFullYear())*12+now.getMonth()-dob.getMonth();
+  if(anniversary(elapsed)>now)elapsed--;
+  const years=Math.floor(elapsed/12),months=elapsed%12;
+  const start=anniversary(elapsed);
+  const days=Math.floor((now-start+(start.getTimezoneOffset()-now.getTimezoneOffset())*60000)/86400000);
   const totalSec=Math.floor((now-dob)/1000);
-  let nb=new Date(now.getFullYear(),dob.getMonth(),dob.getDate(),dob.getHours(),dob.getMinutes(),dob.getSeconds());
-  if(nb<=now)nb.setFullYear(now.getFullYear()+1);
+  const nb=anniversary((years+1)*12);
   const cd=Math.floor((nb-now)/1000),cdH=Math.floor(cd/3600),cdM=Math.floor(cd%3600/60),cdS=cd%60,cdD=Math.floor(cdH/24);
   out.innerHTML=
    coBox("Exact age",`${years}y ${months}m ${days}d`,true)+
@@ -3395,7 +3400,8 @@ function calcUnit(){
 function calcGST(){
   const out=$("#gstOut");if(!out)return;
   const amt=parseFloat($("#gstAmt").value);if(isNaN(amt)||amt<0){out.innerHTML="";return}
-  let rate=parseFloat($("#gstRate").value);if($("#gstRate").value==="custom")rate=parseFloat($("#gstRateC").value)||0;
+  let rate=parseFloat($("#gstRate").value);if($("#gstRate").value==="custom")rate=parseFloat($("#gstRateC").value);
+  if(!Number.isFinite(rate)||rate<0){out.textContent="Enter a nonnegative GST rate.";return}
   const r=rate/100,type=S.gstType||"exclusive",taxType=S.gstTax||"intra";
   let base,tax,total;
   if(type==="inclusive"){base=amt/(1+r);tax=amt-base;total=amt}else{base=amt;tax=amt*r;total=amt+tax}
@@ -3417,7 +3423,9 @@ function calcGST(){
 function calcEMI(){
   const out=$("#emiOut");if(!out)return;
   const P=parseFloat($("#emiP").value),R=parseFloat($("#emiR").value),n=(+$("#emiY").value||0)*12+(+$("#emiM").value||0),pre=parseFloat($("#emiPre").value)||0;
-  if(!(P>0)||n<=0){out.innerHTML="";return}
+  if(!(P>0)||!(R>=0)||pre<0||n<=0||!$("#emiY").validity.valid||!$("#emiM").validity.valid){
+    out.textContent="Enter a positive loan, nonnegative rate and prepayment, and a term of 0–40 years plus 0–11 months.";return
+  }
   const r=R/1200;const emi=r>0?P*r/(1-Math.pow(1+r,-n)):P/n;
   const total=emi*n,interest=total-P;
   const prinPct=Math.round(P/total*100);
